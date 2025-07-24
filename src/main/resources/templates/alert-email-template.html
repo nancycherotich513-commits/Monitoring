@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${alertTitle}">QuickSight Alert</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0e0e0;
+        }
+        .header {
+            background-color: #43BAFF;
+            color: #fff;
+            padding: 16px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+        .content {
+            padding: 20px 0;
+        }
+        .message-box {
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .message-box.severity-critical {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+            color: #721c24;
+        }
+        .message-box.severity-warning {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            color: #856404;
+        }
+        .message-box.severity-info {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            color: #155724;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .details-table th,
+        .details-table td {
+            border: 1px solid #eee;
+            padding: 10px;
+            text-align: left;
+        }
+        .details-table th {
+            background-color: #f8f8f8;
+            width: 35%;
+        }
+        .button {
+            display: inline-block;
+            background-color: #43BAFF;
+            color: #fff !important;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 30px auto;
+            text-align: center;
+            font-weight: bold;
+        }
+        .button:hover {
+            background-color: #309bd4;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        QuickSight Alert!
+    </div>
+    <div class="content">
+        <p>Dear Admin,</p>
+
+        <!-- Severity-specific message -->
+        <p th:if="${alertSeverity != 'INFO'}">
+            <strong>This issue requires your immediate attention. Please take action as soon as possible.</strong>
+        </p>
+        <p th:if="${alertSeverity == 'INFO'}">
+            <strong th:text="${serviceName + ' service has recovered and is now ONLINE. We appreciate your prompt action!'}"></strong>
+        </p>
+
+        <!-- Visual severity box -->
+        <div th:class="'message-box severity-' + ${alertSeverity.toLowerCase()}">
+            <p th:text="${alertMessage}">Alert message here</p>
+        </div>
+
+        <!-- Alert details -->
+        <table class="details-table">
+            <tr>
+                <th>Severity:</th>
+                <td th:text="${alertSeverity}">CRITICAL</td>
+            </tr>
+            <tr th:if="${serviceName != 'N/A'}">
+                <th>Service:</th>
+                <td th:text="${serviceName}">Service Name</td>
+            </tr>
+            <tr th:if="${timestamp != null}">
+                <th>Occurred:</th>
+                <td th:text="${#temporals.format(timestamp, 'dd MMM yyyy HH:mm:ss')}">Time</td>
+            </tr>
+        </table>
+
+        <!-- Call to action -->
+        <p style="text-align: center;">
+            <a href="http://localhost:3002/" class="button">View in QuickSight</a>
+        </p>
+
+        <p>Regards,<br/>The QuickSight Team</p>
+    </div>
+
+    <div class="footer">
+        &copy; <span th:text="${#dates.year(#dates.createNow())}">2025</span> QuickSight. All rights reserved.<br/>
+        This is an automated notification. Please do not reply to this email.
+    </div>
+</div>
+</body>
+</html>

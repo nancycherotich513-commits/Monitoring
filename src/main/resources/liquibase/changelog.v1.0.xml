@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
+
+    <!-- Create projects table -->
+    <changeSet id="1" author="hezron">
+        <createTable tableName="projects">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="project_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="varchar(1000)"/>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Create services table -->
+    <changeSet id="2" author="hezron">
+        <createTable tableName="services">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="service_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="port" type="int">
+                <constraints nullable="false" checkConstraint="port BETWEEN 1 AND 65535"/>
+            </column>
+            <column name="check_interval_seconds" type="int" defaultValueNumeric="60">
+                <constraints nullable="false"/>
+            </column>
+            <column name="response_threshold_ms" type="int" defaultValueNumeric="500">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_response_time" type="bigint"/>
+            <column name="project_id" type="bigint">
+                <constraints nullable="false"
+                             foreignKeyName="fk_service_project"
+                             referencedTableName="projects"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint
+                tableName="services"
+                columnNames="service_name,project_id"
+                constraintName="uk_service_name_project"/>
+
+        <createIndex tableName="services" indexName="idx_service_project">
+            <column name="project_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Rollback for services table -->
+    <changeSet id="3-rollback" author="hezron">
+        <rollback>
+            <dropTable tableName="services"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="4" author="hezron">
+        <addColumn tableName="projects">
+            <column name="project_status" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="services">
+            <column name="status" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="5" author="hezron">
+        <addColumn tableName="projects">
+            <column name="ip_address" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="6" author="hezron">
+        <createTable tableName="service_status_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_history_service" references="services(id)"/>
+            </column>
+            <column name="status" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="timestamp" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="details" type="VARCHAR(500)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="7" author="hezron">
+        <dropNotNullConstraint tableName="projects" columnName="ip_address" columnDataType="varchar(255)"/>
+        <dropNotNullConstraint tableName="projects" columnName="project_status" columnDataType="VARCHAR(255)"/>
+        <dropNotNullConstraint tableName="services" columnName="status" columnDataType="varchar(255)"/>
+    </changeSet>
+
+    <changeSet id="8" author="hezron">
+        <createTable tableName="service_status_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_service_status_history_service"
+                             referencedTableName="services" referencedColumnNames="id"/>
+            </column>
+
+            <column name="status" type="VARCHAR(255)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="timestamp" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="details" type="VARCHAR(1000)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex indexName="idx_service_status_history_service_id"
+                     tableName="service_status_history">
+            <column name="service_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="9" author="hezron">
+        <comment>Create users table</comment>
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(255)">
+                <constraints nullable="true"/>
+            </column>
+
+            <!-- Role enum mapped to VARCHAR for string storage -->
+            <column name="role" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="DATETIME">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="10" author="hezron">
+        <createTable tableName="alert">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="message" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="severity" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="timestamp" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="project_id" type="BIGINT"/>
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="alert"
+                baseColumnNames="project_id"
+                referencedTableName="projects"
+                referencedColumnNames="id"
+                constraintName="fk_alert_project"
+                onDelete="SET NULL"/>
+
+        <addForeignKeyConstraint
+                baseTableName="alert"
+                baseColumnNames="service_id"
+                referencedTableName="services"
+                referencedColumnNames="id"
+                constraintName="fk_alert_service"
+                onDelete="CASCADE"/>
+
+    </changeSet>
+
+    <changeSet id="11" author="hezron">
+
+        <!-- Create health_check_logs table -->
+        <createTable tableName="health_check_logs">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_health_check_service" referencedTableName="services" referencedColumnNames="id"/>
+            </column>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="timestamp" type="DATETIME"/>
+            <column name="details" type="TEXT"/>
+            <column name="latency" type="BIGINT"/>
+        </createTable>
+
+        <!-- Drop check_interval_seconds column from services -->
+        <dropColumn tableName="services" columnName="check_interval_seconds"/>
+
+        <!-- Drop response_threshold_ms column from services -->
+        <dropColumn tableName="services" columnName="response_threshold_ms"/>
+
+    </changeSet>
+
+    <changeSet id="12" author="hezron">
+
+        <comment>Change data type of latency column in health_check_logs from BIGINT to INT</comment>
+        <modifyDataType
+                tableName="health_check_logs"
+                columnName="latency"
+                newDataType="INT"/>
+
+        <comment>Change data type of timestamp column in health_check_logs to TIMESTAMP to support LocalDateTime</comment>
+        <modifyDataType
+                tableName="health_check_logs"
+                columnName="timestamp"
+                newDataType="TIMESTAMP"/>
+
+    </changeSet>
+
+    <changeSet id="13" author="hezron">
+        <addColumn tableName="alert">
+            <column name="status" type="varchar(20)" defaultValue="ACTIVE" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="14" author="hezron">
+        <addColumn tableName="services">
+            <column name="consecutive_failures" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_notified_status" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="15" author="hezron">
+        <createTable tableName="alert_resolution_log">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="alert_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_alert_resolution_alert" referencedTableName="alert" referencedColumnNames="id"/>
+            </column>
+
+            <column name="resolved_at" type="TIMESTAMP"/>
+
+            <column name="resolved_by" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="16" author="hezron">
+        <addColumn tableName="services">
+            <column name="consecutive_high_latency_count" type="INT">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="17" author="hezron">
+        <dropForeignKeyConstraint
+                baseTableName="alert_resolution_log"
+                constraintName="fk_alert_resolution_alert"/>
+
+        <addForeignKeyConstraint
+                baseTableName="alert_resolution_log"
+                baseColumnNames="alert_id"
+                referencedTableName="alert"
+                referencedColumnNames="id"
+                constraintName="fk_alert_resolution_alert"
+                onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="18" author="hezron">
+        <addColumn tableName="alert_resolution_log">
+            <column name="resolution_note" type="varchar(1024)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="19" author="hezron">
+        <comment>Update alerts with status ACTIVE to PENDING</comment>
+        <update tableName="alert">
+            <column name="status" value="PENDING"/>
+            <where>status = 'ACTIVE'</where>
+        </update>
+    </changeSet>
+
+
+    <changeSet id="20" author="hezron">
+        <addColumn tableName="services">
+            <column name="consecutive_timeouts" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="21" author="hezron">
+        <addColumn tableName="alert">
+            <column name="title" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="22" author="hezron">
+        <comment>Add firstName, lastName, and phoneNumber fields to users table</comment>
+
+        <addColumn tableName="users">
+            <column name="first_name" type="VARCHAR(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="users">
+            <column name="last_name" type="VARCHAR(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+        <addColumn tableName="users">
+            <column name="phone_number" type="VARCHAR(20)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="23" author="hezron">
+        <addColumn tableName="users">
+            <column name="is_deleted" type="boolean">
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="24" author="hezron">
+        <comment>Update existing users to have is_deleted=false</comment>
+        <update tableName="users">
+            <column name="is_deleted" valueBoolean="false"/>
+            <where>is_deleted IS NULL</where>
+        </update>
+    </changeSet>
+
+
+
+
+
+    <!--    <changeSet id="16" author="hezron">-->
+<!--        <update tableName="services">-->
+<!--            <column name="consecutive_high_latency_count" valueNumeric="0"/>-->
+<!--        </update>-->
+<!--    </changeSet>-->
+
+
+
+
+
+
+</databaseChangeLog>

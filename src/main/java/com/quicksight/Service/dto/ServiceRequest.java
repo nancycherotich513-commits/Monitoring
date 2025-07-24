@@ -1,0 +1,30 @@
+package com.quicksight.Service.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ServiceRequest {
+    @NotBlank(message = "Service name is required")
+    private String serviceName;
+
+    @NotBlank(message = "Host is required")
+    private String host;
+
+    private String status;
+
+
+
+    @NotNull(message = "Port is required")
+    private Integer port;
+
+
+
+}

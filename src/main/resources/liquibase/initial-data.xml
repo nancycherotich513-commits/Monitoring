@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1-insert-default-admin-user" author="hezron">
+        <comment>Insert default super admin user</comment>
+        <insert tableName="users">
+            <column name="email" value="admin@quicksight.com"/>
+            <column name="username" value="admin"/>
+            <column name="password" value="$2a$12$TVlSr.5WxJIbePXjqA6Ja.ytcHUufUHiuF4WheCFc42vZ7eFS0jgu"/>
+            <column name="first_name" value="Super"/>
+            <column name="last_name" value="Admin"/>
+            <column name="phone_number" value="0722222222"/>
+            <column name="role" value="ADMIN"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="3-insert-default-admin-user" author="hezron">
+        <comment>Insert default super admin user</comment>
+        <insert tableName="users">
+            <column name="email" value="admin@quicksight.com"/>
+            <column name="username" value="admin"/>
+            <column name="password" value="$2a$12$TVlSr.5WxJIbePXjqA6Ja.ytcHUufUHiuF4WheCFc42vZ7eFS0jgu"/>
+            <column name="first_name" value="Super"/>
+            <column name="last_name" value="Admin"/>
+            <column name="phone_number" value="0722222222"/>
+            <column name="role" value="ADMIN"/>
+            <column name="created_at" valueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" valueComputed="CURRENT_TIMESTAMP"/>
+        </insert>
+    </changeSet>
+
+
+
+
+
+
+
+
+</databaseChangeLog>
