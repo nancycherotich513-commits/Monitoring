@@ -36,7 +36,7 @@ Follow these steps to get your development environment up and running:
 1.  **Clone the repository:**
 
     ```bash
-    git clone https://github.com/bettonhezron/QuckSight-Backend.git 
+    git clone https://github.com/skylabsystems/server_watch_api.git
     
     ```
     ```bash
