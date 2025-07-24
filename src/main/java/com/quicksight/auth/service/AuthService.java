@@ -3,7 +3,6 @@ package com.quicksight.auth.service;
 import com.quicksight.config.JwtService;
 import com.quicksight.auth.dto.AuthRequest;
 import com.quicksight.auth.dto.AuthResponse;
-import com.quicksight.auth.entity.Role;
 import com.quicksight.auth.entity.User;
 import com.quicksight.auth.repo.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -55,7 +53,7 @@ public class AuthService {
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
 
-            User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
+            User user = userRepository.findByEmailAndDeletedFalse(request.getEmail())
                     .orElseThrow(() -> new BadCredentialsException("User not found"));
 
             String accessToken = jwtService.generateToken(userDetails);

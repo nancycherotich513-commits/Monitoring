@@ -8,8 +8,6 @@ import com.quicksight.auth.repo.UserRepository;
 import com.quicksight.auth.service.interfaces.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,7 +28,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponseDto createUser(UserRegistrationDto registrationDto) {
-        if (userRepository.existsByEmailAndIsDeletedFalse(registrationDto.getEmail())) {
+        if (userRepository.existsByEmailAndDeletedFalse(registrationDto.getEmail())) {
             throw new RuntimeException("User with email " + registrationDto.getEmail() + " already exists");
         }
 
@@ -55,7 +53,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found with ID: " + id ));
 
         if (updateDto.getEmail() != null && !updateDto.getEmail().equals(user.getEmail()) &&
-                userRepository.existsByEmailAndIsDeletedFalse(updateDto.getEmail())) {
+                userRepository.existsByEmailAndDeletedFalse(updateDto.getEmail())) {
             throw new IllegalArgumentException("Email already in use: " + updateDto.getEmail());
         }
 
@@ -107,24 +105,24 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<UserResponseDto> getUserByEmail(String email) {
-        return userRepository.findByEmailAndIsDeletedFalse(email)
+        return userRepository.findByEmailAndDeletedFalse(email)
                 .map(this::mapToResponseDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UserResponseDto> getAllUsers() {
-        return userRepository.findByIsDeletedFalse()
+        return userRepository.findByDeletedFalse()
                 .stream()
                 .map(this::mapToResponseDto)
-                .toList(); // or .collect(Collectors.toList())
+                .toList();
     }
 
 
 
     @Override
     public boolean existsByEmail(String email) {
-        return userRepository.existsByEmailAndIsDeletedFalse(email);
+        return userRepository.existsByEmailAndDeletedFalse(email);
     }
 
     // Mapper method

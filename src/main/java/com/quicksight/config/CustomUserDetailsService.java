@@ -21,7 +21,7 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Optional<User> userOptional = userRepository.findByEmailAndIsDeletedFalse(email);
+        Optional<User> userOptional = userRepository.findByEmailAndDeletedFalse(email);
 
         if (userOptional.isEmpty()) {
             throw new UsernameNotFoundException("User not found with email: " + email);

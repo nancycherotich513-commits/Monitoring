@@ -386,6 +386,20 @@
         </update>
     </changeSet>
 
+    <changeSet id="25" author="hezron">
+        <renameColumn tableName="users"
+                      oldColumnName="is_deleted"
+                      newColumnName="deleted"
+                      columnDataType="boolean"/>
+    </changeSet>
+
+    <changeSet id="26" author="hezron">
+        <update tableName="users">
+            <column name="deleted" valueBoolean="false"/>
+        </update>
+    </changeSet>
+
+
 
 
 

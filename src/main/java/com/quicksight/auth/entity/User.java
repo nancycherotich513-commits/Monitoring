@@ -40,8 +40,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    @Column(nullable = false, name = "is_deleted")
-    private boolean isDeleted;
+    @Column(nullable = false, name = "deleted")
+    private boolean deleted;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

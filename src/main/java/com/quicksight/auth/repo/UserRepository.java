@@ -13,13 +13,13 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    Optional<User> findByEmailAndIsDeletedFalse(String email);
+    Optional<User> findByEmailAndDeletedFalse(String email);
 
-    boolean existsByEmailAndIsDeletedFalse(
+    boolean existsByEmailAndDeletedFalse(
             @NotBlank(message = "Email is required")
             @Email(message = "Email should be valid") String email
     );
 
-    List<User> findByIsDeletedFalse();
+    List<User> findByDeletedFalse();
 }
 
