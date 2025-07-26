@@ -5,4 +5,5 @@ public enum AlertStatus {
     PENDING,
     ACKNOWLEDGED,
     RESOLVED,
+    AUTO_RESOLVED
 }

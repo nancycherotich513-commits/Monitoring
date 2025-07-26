@@ -1,11 +1,11 @@
 package com.quicksight.alerts.repo;
 
 
-import com.quicksight.alerts.model.AlertResolutionLog;
+import com.quicksight.alerts.model.AlertActionLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 
-public interface AlertResolutionLogRepository extends JpaRepository<AlertResolutionLog, Long>, JpaSpecificationExecutor<AlertResolutionLog> {
+public interface AlertResolutionLogRepository extends JpaRepository<AlertActionLog, Long>, JpaSpecificationExecutor<AlertActionLog> {
 
 }

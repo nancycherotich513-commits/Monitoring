@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AlertResolutionLog {
+public class AlertActionLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,10 +21,14 @@ public class AlertResolutionLog {
     private Alert alert;
 
 
-    private LocalDateTime resolvedAt;
+    @Enumerated(EnumType.STRING)
+    private ActionType actionType;
 
-    private String resolvedBy;
+
+    private LocalDateTime timestamp;
+
+    private String actionBy;
 
     @Column(length = 1024)
-    private String resolutionNote;
+    private String notes;
 }

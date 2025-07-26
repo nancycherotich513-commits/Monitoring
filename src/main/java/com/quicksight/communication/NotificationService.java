@@ -14,6 +14,8 @@ public class NotificationService {
 
     private final List<NotificationSender> notificationSenders;
 
+
+
     public void sendNotification(Alert alert) {
         log.info("Dispatching notifications for alert ID: {}", alert.getId());
         for (NotificationSender sender : notificationSenders) {

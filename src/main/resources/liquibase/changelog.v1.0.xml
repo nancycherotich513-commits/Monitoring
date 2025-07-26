@@ -399,6 +399,59 @@
         </update>
     </changeSet>
 
+    <changeSet id="27" author="hezron">
+
+        <renameTable
+                oldTableName="alert_resolution_log"
+                newTableName="alert_action_log"/>
+
+        <renameColumn
+                tableName="alert_action_log"
+                oldColumnName="resolved_at"
+                newColumnName="timestamp"
+                columnDataType="timestamp"/>
+
+        <renameColumn
+                tableName="alert_action_log"
+                oldColumnName="resolved_by"
+                newColumnName="action_by"
+                columnDataType="varchar(255)"/>
+
+        <renameColumn
+                tableName="alert_action_log"
+                oldColumnName="resolution_note"
+                newColumnName="notes"
+                columnDataType="varchar(1024)"/>
+
+        <addColumn tableName="alert">
+            <column name="feedback" type="varchar(1024)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+
+    </changeSet>
+
+
+    <changeSet id="28" author="hezron">
+        <addColumn tableName="alert">
+            <column name="resolved_at" type="DATETIME">
+
+            </column>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="29" author="hezron">
+        <addColumn tableName="alert_action_log">
+            <column name="action_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+
+
+
 
 
 

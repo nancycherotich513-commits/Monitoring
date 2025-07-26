@@ -8,7 +8,7 @@ import com.quicksight.Service.entity.HealthCheckLog;
 import com.quicksight.Service.entity.ServiceEntity;
 import com.quicksight.alerts.model.Alert;
 import com.quicksight.alerts.model.AlertSeverity;
-import com.quicksight.alerts.service.AlertService;
+import com.quicksight.alerts.service.interfaces.AlertServices;
 import com.quicksight.communication.NotificationService;
 import com.quicksight.socket.ServiceManagerSocketHandler;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,7 @@ public class HealthCheckScheduler {
     private final ServiceRepository serviceRepository;
     private final HealthCheckLogRepository healthCheckLogRepository;
     private final ProjectRepository projectRepository;
-    private final AlertService alertService;
+    private final AlertServices alertServices;
     private final NotificationService notificationService;
     private final ServiceManagerSocketHandler serviceManagerSocketHandler;
 
@@ -69,7 +69,7 @@ public class HealthCheckScheduler {
             try (Socket socket = new Socket()) {
                 socket.connect(new InetSocketAddress(service.getHost(), service.getPort()), CHECK_TIMEOUT_MS);
                 latency = (int) ((System.nanoTime() - startTime) / 1_000_000);
-                if (latency > CHECK_TIMEOUT_MS) latency = CHECK_TIMEOUT_MS;
+                latency = Math.min(latency, CHECK_TIMEOUT_MS);
 
                 newStatus = "ONLINE";
                 details = "Connection successful!";
@@ -80,7 +80,7 @@ public class HealthCheckScheduler {
 
             } catch (IOException e) {
                 latency = (int) ((System.nanoTime() - startTime) / 1_000_000);
-                if (latency > CHECK_TIMEOUT_MS) latency = CHECK_TIMEOUT_MS;
+                latency = Math.min(latency, CHECK_TIMEOUT_MS);
 
                 failureReason = mapFailureReason(e);
                 details = String.format("Failed to connect to %s:%d — %s: %s",
@@ -98,10 +98,12 @@ public class HealthCheckScheduler {
             }
         }
 
+        // Update service fields
         service.setConsecutiveFailures(currentFailures);
         service.setConsecutiveTimeouts(currentTimeouts);
         service.setStatus(newStatus);
 
+        // Log health check
         healthCheckLogRepository.save(HealthCheckLog.builder()
                 .service(service)
                 .timestamp(LocalDateTime.now())
@@ -110,12 +112,12 @@ public class HealthCheckScheduler {
                 .details(details)
                 .build());
 
-        // === Alert Handling ===
+        //  ALERTING LOGIC
         if ("OFFLINE".equals(newStatus) && !"OFFLINE".equals(oldStatus)) {
             if (!"OFFLINE".equals(service.getLastNotifiedStatus())) {
-                Alert alert = alertService.createAndSaveAlert(
+                Alert alert = alertServices.createAndSaveAlert(
                         "Service Offline",
-                        service.getServiceName() + " service is offline — Reason: " + failureReason,
+                        service.getServiceName() + " is offline — Reason: " + failureReason,
                         AlertSeverity.CRITICAL,
                         service.getId());
 
@@ -124,53 +126,64 @@ public class HealthCheckScheduler {
             }
 
         } else if ("ONLINE".equals(newStatus) && !"ONLINE".equals(oldStatus)) {
-            Alert recoveryAlert = alertService.createAndSaveAlert(
-                    "Service Recovery",
-                            service.getServiceName() + " service is back ONLINE!",
-                    AlertSeverity.INFO,
-                    service.getId());
+            // Try to resolve the previous alert before notifying
+            boolean resolved = alertServices.tryAutoResolveOpenAlert(service.getId());
 
-            notificationService.sendNotification(recoveryAlert);
+            // Send INFO notification — no new alert needed
+            if (resolved || "OFFLINE".equals(service.getLastNotifiedStatus())) {
+                notificationService.sendNotification(Alert.builder()
+                        .title("Service Recovery")
+                        .message(service.getServiceName() + " is back ONLINE.")
+                        .severity(AlertSeverity.INFO)
+                        .timestamp(LocalDateTime.now())
+                        .service(service)
+                        .build());
+            }
+
             service.setLastNotifiedStatus("ONLINE");
 
         } else if ("ONLINE".equals(newStatus)) {
+            // Reset stale notification state
             service.setLastNotifiedStatus(null);
         }
 
         serviceRepository.save(service);
 
-        log.info("[{}:{}] Status: {}, Latency: {}ms — {}",
-                service.getHost(), service.getPort(), newStatus, latency, details);
-
+        // Push update to frontend
         if (!newStatus.equals(oldStatus) || "ONLINE".equals(newStatus)) {
             serviceManagerSocketHandler.sendServiceStatusUpdate(
                     service.getServiceName(), newStatus, latency + "ms");
         }
-    }
 
+        log.info("[{}:{}] Status: {}, Latency: {}ms — {}",
+                service.getHost(), service.getPort(), newStatus, latency, details);
+    }
 
     private void updateProjectStatuses() {
         List<Project> projects = projectRepository.findAll();
-        projects.forEach(project -> {
-            String oldProjectStatus = project.getProjectStatus();
+        for (Project project : projects) {
+            String oldStatus = project.getProjectStatus();
             String newStatus = calculateProjectStatus(project.getServices());
-            if (!newStatus.equals(oldProjectStatus)) {
-                log.info("Project '{}' (ID: {}) status changed: {} to {}",
-                        project.getProjectName(), project.getId(), oldProjectStatus, newStatus);
+
+            if (!newStatus.equals(oldStatus)) {
+                log.info("Project '{}' (ID: {}) status changed: {} → {}",
+                        project.getProjectName(), project.getId(), oldStatus, newStatus);
+
                 project.setProjectStatus(newStatus);
                 projectRepository.save(project);
-                serviceManagerSocketHandler.sendProjectStatusUpdate(
-                        project.getProjectName(), newStatus);
+
+                serviceManagerSocketHandler.sendProjectStatusUpdate(project.getProjectName(), newStatus);
             }
-        });
+        }
     }
 
     private String calculateProjectStatus(Set<ServiceEntity> services) {
         if (services == null || services.isEmpty()) return "NO_SERVICES";
 
         long onlineCount = services.stream()
-                .filter(s -> "ONLINE".equals(s.getStatus()))
+                .filter(s -> "ONLINE".equalsIgnoreCase(s.getStatus()))
                 .count();
+
         if (onlineCount == services.size()) return "ONLINE";
         if (onlineCount == 0) return "OFFLINE";
         return "PARTIAL_OUTAGE";

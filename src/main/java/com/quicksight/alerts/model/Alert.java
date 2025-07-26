@@ -1,5 +1,6 @@
 package com.quicksight.alerts.model;
 
+import com.quicksight.Project.entity.Project;
 import com.quicksight.Service.entity.ServiceEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -22,20 +23,14 @@ public class Alert {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String message;
-
     private String title;
+    private String message;
 
     @Enumerated(EnumType.STRING)
     private AlertSeverity severity;
 
-//    @Enumerated(EnumType.STRING)
-//    private ActionTaken actionTaken;
-
 
     private LocalDateTime timestamp;
-
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -45,8 +40,20 @@ public class Alert {
     @JoinColumn(name = "service_id", nullable = false)
     private ServiceEntity service;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", nullable = false)
+    private Project project;
+
     @OneToMany(mappedBy = "alert", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<AlertResolutionLog> resolutionLogs = new ArrayList<>();
+    private List<AlertActionLog> alertActionLogs = new ArrayList<>();
+
+    @Column(length = 1024)
+    private String feedback;
+
+    private LocalDateTime resolvedAt;
+
+
+
 
 
 }
