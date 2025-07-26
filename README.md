@@ -1,6 +1,6 @@
 # QuickSight Monitoring Backend
 
-A Spring Boot application for monitoring the projects and services status of, with automated health checks and email alerts.
+A Spring Boot application for monitoring the projects and services status, with automated health checks and email alerts.
 
 ---
 
@@ -8,11 +8,11 @@ A Spring Boot application for monitoring the projects and services status of, wi
 
 - Project & Service management via REST API.
 - Periodic ping and TCP port health checks.
-- Real-time status tracking (UP/DOWN/UNKNOWN).
+- Real-time status tracking (ONLINE/OFFLINE).
 - Email notifications on service downtime.
 - Historical health check data.
-- Modular architecture using **Spring Modulith**.
 - Interactive API docs via Swagger UI.
+- User Management 
 
 ---
 
@@ -36,7 +36,7 @@ Follow these steps to get your development environment up and running:
 1.  **Clone the repository:**
 
     ```bash
-    git clone https://github.com/bettonhezron/QuckSight-Backend.git 
+    git clone https://github.com/skylabsystems/server_watch_api.git
     
     ```
     ```bash
