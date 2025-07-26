@@ -8,7 +8,7 @@ import com.quicksight.Service.entity.HealthCheckLog;
 import com.quicksight.Service.entity.ServiceEntity;
 import com.quicksight.alerts.model.Alert;
 import com.quicksight.alerts.model.AlertSeverity;
-import com.quicksight.alerts.service.interfaces.AlertServices;
+import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.communication.NotificationService;
 import com.quicksight.socket.ServiceManagerSocketHandler;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +31,7 @@ public class HealthCheckScheduler {
     private final ServiceRepository serviceRepository;
     private final HealthCheckLogRepository healthCheckLogRepository;
     private final ProjectRepository projectRepository;
-    private final AlertServices alertServices;
+    private final AlertService alertServices;
     private final NotificationService notificationService;
     private final ServiceManagerSocketHandler serviceManagerSocketHandler;
 

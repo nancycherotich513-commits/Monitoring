@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +20,22 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
 
     // Fetch alerts for a project through service.project
     @Query("SELECT a FROM Alert a WHERE a.service.project.id = :projectId ORDER BY a.timestamp DESC")
-    List<Alert> findByProjectId(@Param("projectId") Long projectId);
+    List<Alert> findByProjectIdOrderByTimestampDesc(@Param("projectId") Long projectId);
+
+    List<Alert> findAllByOrderByTimestampDesc();
+
+    @Query("""
+    SELECT a FROM Alert a
+    WHERE a.status IN :activeStatuses
+       OR ((a.status = 'RESOLVED' OR a.status = 'AUTO_RESOLVED') AND a.resolvedAt >= :cutoffTime)
+    ORDER BY a.timestamp DESC
+""")
+    List<Alert> findAllByStatusInOrRecentlyResolved(
+            @Param("activeStatuses") List<AlertStatus> activeStatuses,
+            @Param("cutoffTime") LocalDateTime cutoffTime
+    );
+
+
 
 
 

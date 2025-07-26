@@ -6,8 +6,9 @@ import com.quicksight.Service.entity.ServiceEntity;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.model.*;
+import com.quicksight.alerts.repo.AlertActionLogRepository;
 import com.quicksight.alerts.repo.AlertRepository;
-import com.quicksight.alerts.service.interfaces.AlertServices;
+import com.quicksight.alerts.service.interfaces.AlertService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +19,10 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class AlertServiceImpl implements AlertServices {
+public class AlertServiceImpl implements AlertService {
 
     private final AlertRepository alertRepository;
+    private final AlertActionLogRepository actionLogRepository;
     private final ServiceRepository serviceRepository;
 
     //  1. TRIGGER NEW ALERT
@@ -43,12 +45,49 @@ public class AlertServiceImpl implements AlertServices {
 
         Alert savedAlert = alertRepository.save(alert);
 
-        // we don't saved triggered alert in db
+        // we don't saved triggered alert as an alert action in db
 
         return alertRepository.save(savedAlert);
     }
 
-    //  2. ACKNOWLEDGE ALERT
+    //2. GET ALERT
+    @Override
+    public List<AlertResponse> getAllAlerts() {
+        return alertRepository.findAllByOrderByTimestampDesc().stream()
+                .map(this::toAlertResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<AlertResponse> getAlertsByProjectId(Long projectId) {
+        return alertRepository.findByProjectIdOrderByTimestampDesc(projectId).stream()
+                .map(this::toAlertResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public AlertResponse getAlertById(Long id) {
+        Alert alert = alertRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Alert with ID " + id + " not found"));
+
+        return toAlertResponse(alert);
+    }
+
+    //2. GET ALERT LOGS
+    @Override
+    public List<AlertActionLogResponse> getAlertLogs(Long alertId) {
+        return actionLogRepository.findByAlertId(alertId).stream()
+                .map(log -> AlertActionLogResponse.builder()
+                        .actionType(log.getActionType())
+                        .actionBy(log.getActionBy())
+                        .notes(log.getNotes())
+                        .timestamp(log.getTimestamp())
+                        .build()
+                )
+                .toList();
+    }
+
+    //  3. ACKNOWLEDGE ALERT
     @Override
     @Transactional
     public void acknowledgeAlert(Long alertId, String userId, String notes) {
@@ -72,7 +111,7 @@ public class AlertServiceImpl implements AlertServices {
         alertRepository.save(alert);
     }
 
-    // 3. USER RESOLUTION
+    // 4. USER RESOLUTION
     @Override
     @Transactional
     public void resolveAlert(Long alertId, String userId, String notes) {
@@ -97,7 +136,7 @@ public class AlertServiceImpl implements AlertServices {
         alertRepository.save(alert);
     }
 
-    //  4. AUTO RESOLVE (Service came back online)
+    //  5. AUTO RESOLVE (Service came back online)
     @Override
     @Transactional
     public boolean tryAutoResolveOpenAlert(Long serviceId) {
@@ -148,41 +187,22 @@ public class AlertServiceImpl implements AlertServices {
         return true;
     }
 
-
     @Override
-    public List<AlertResponse> getAllAlerts() {
-        return alertRepository.findAll().stream()
+    public List<AlertResponse> getActiveAlerts() {
+        LocalDateTime cutoffTime = LocalDateTime.now().minusMinutes(10);
+
+        List<Alert> alerts = alertRepository.findAllByStatusInOrRecentlyResolved(
+                List.of(AlertStatus.PENDING, AlertStatus.ACKNOWLEDGED),
+                cutoffTime
+        );
+
+        return alerts.stream()
                 .map(this::toAlertResponse)
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<AlertResponse> getAlertsByProjectId(Long projectId) {
-        return alertRepository.findByProjectId(projectId).stream()
-                .map(this::toAlertResponse)
-                .collect(Collectors.toList());
-    }
 
-    @Override
-    public AlertResponse getAlertById(Long id) {
-        Alert alert = alertRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Alert with ID " + id + " not found"));
-
-        return toAlertResponse(alert);
-    }
-
-    @Override
-    public List<AlertActionLogResponse> getAlertLogs(Long alertId) {
-        return List.of();
-    }
-
-
-    //Method to get alerts and alerts log for accordion
-
-
-
-
-
+    //MAPPING ALERT TO ALERT RESPONSE
     public AlertResponse toAlertResponse(Alert alert) {
         ServiceEntity service = alert.getService();
         Project project = service.getProject();
@@ -208,7 +228,6 @@ public class AlertServiceImpl implements AlertServices {
                         .toList())
                 .build();
     }
-
 
 
 }

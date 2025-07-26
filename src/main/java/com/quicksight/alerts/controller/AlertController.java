@@ -1,9 +1,10 @@
 package com.quicksight.alerts.controller;
 
 import com.quicksight.alerts.dto.AcknowledgeRequest;
+import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.dto.ResolveRequest;
-import com.quicksight.alerts.service.interfaces.AlertServices;
+import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.auth.entity.CustomUserDetails;
 import com.quicksight.auth.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,25 +20,29 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AlertController {
 
-    private final AlertServices alertServices;
+    private final AlertService alertService;
 
     // 1. Get all alerts, optionally filtered by projectId
     @Operation(summary = "Get all alerts")
     @GetMapping
     public ResponseEntity<List<AlertResponse>> getAllAlerts(@RequestParam(required = false) Long projectId) {
         List<AlertResponse> alerts = (projectId != null)
-                ? alertServices.getAlertsByProjectId(projectId)
-                : alertServices.getAllAlerts();
+                ? alertService.getAlertsByProjectId(projectId)
+                : alertService.getAllAlerts();
 
         return ResponseEntity.ok(alerts);
     }
 
-    // 2. Get single alert with logs
-//    @GetMapping("/{alertId}")
-//    public ResponseEntity<AlertResponse> getAlertById(@PathVariable Long alertId) {
-//        AlertResponse response = alertServices.getAlertWithLogs(alertId);
-//        return ResponseEntity.ok(response);
-//    }
+
+    // 2. Get action logs for a specific alert
+    @Operation(summary = "Get action logs for an alert")
+    @GetMapping("/{alertId}/logs")
+    public ResponseEntity<List<AlertActionLogResponse>> getAlertLogs(@PathVariable Long alertId) {
+        List<AlertActionLogResponse> logs = alertService.getAlertLogs(alertId);
+        return ResponseEntity.ok(logs);
+    }
+
+
 
     // 3. Acknowledge alert
     @PostMapping("/{alertId}/acknowledge")
@@ -49,7 +54,7 @@ public class AlertController {
         User user = userDetails.getUser();
         String fullName = user.getFirstName() + " " + user.getLastName();
 
-        alertServices.acknowledgeAlert(alertId, fullName, request.notes());
+        alertService.acknowledgeAlert(alertId, fullName, request.notes());
         return ResponseEntity.ok("Alert acknowledged successfully");
     }
 
@@ -64,7 +69,15 @@ public ResponseEntity<String> resolveAlert(
     User user = userDetails.getUser();
     String fullName = user.getFirstName() + " " + user.getLastName();
 
-    alertServices.resolveAlert(alertId, fullName, request.feedback());
+    alertService.resolveAlert(alertId, fullName, request.feedback());
     return ResponseEntity.ok("Alert resolved successfully");
+
 }
+    @GetMapping("/active")
+    public ResponseEntity<List<AlertResponse>> getDashboardAlerts() {
+        return ResponseEntity.ok(alertService.getActiveAlerts());
+    }
+
+
+
 } 

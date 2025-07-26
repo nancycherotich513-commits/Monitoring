@@ -8,7 +8,7 @@ import com.quicksight.alerts.model.AlertSeverity;
 
 import java.util.List;
 
-public interface AlertServices {
+public interface AlertService {
 
     //done
     Alert createAndSaveAlert(String title, String message, AlertSeverity severity, Long serviceId);
@@ -24,8 +24,11 @@ public interface AlertServices {
 
     AlertResponse getAlertById(Long id);
 
+    //done
     List<AlertActionLogResponse> getAlertLogs(Long alertId);
 
     //done
     List<AlertResponse> getAlertsByProjectId(Long projectId);
+
+    List<AlertResponse> getActiveAlerts();
 }
