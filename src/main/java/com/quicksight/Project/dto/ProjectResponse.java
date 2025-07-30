@@ -4,6 +4,7 @@ import com.quicksight.Service.dto.ServiceResponse;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -15,4 +16,6 @@ public class ProjectResponse {
     private String description;
     private String projectStatus;
     private List<ServiceResponse> services;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

@@ -2,8 +2,7 @@
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="
-        http://www.liquibase.org/xml/ns/dbchangelog
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
 
     <!-- Create projects table -->
@@ -40,18 +39,9 @@
             <column name="port" type="int">
                 <constraints nullable="false" checkConstraint="port BETWEEN 1 AND 65535"/>
             </column>
-            <column name="check_interval_seconds" type="int" defaultValueNumeric="60">
-                <constraints nullable="false"/>
-            </column>
-            <column name="response_threshold_ms" type="int" defaultValueNumeric="500">
-                <constraints nullable="false"/>
-            </column>
             <column name="last_response_time" type="bigint"/>
             <column name="project_id" type="bigint">
-                <constraints nullable="false"
-                             foreignKeyName="fk_service_project"
-                             referencedTableName="projects"
-                             referencedColumnNames="id"/>
+                <constraints nullable="false" foreignKeyName="fk_service_project" referencedTableName="projects" referencedColumnNames="id"/>
             </column>
             <column name="created_at" type="timestamp" defaultValueComputed="CURRENT_TIMESTAMP">
                 <constraints nullable="false"/>
@@ -60,22 +50,28 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
-
-        <addUniqueConstraint
-                tableName="services"
-                columnNames="service_name,project_id"
-                constraintName="uk_service_name_project"/>
-
+        <addUniqueConstraint tableName="services" columnNames="service_name,project_id" constraintName="uk_service_name_project"/>
         <createIndex tableName="services" indexName="idx_service_project">
             <column name="project_id"/>
         </createIndex>
     </changeSet>
 
-    <!-- Rollback for services table -->
-    <changeSet id="3-rollback" author="hezron">
-        <rollback>
-            <dropTable tableName="services"/>
-        </rollback>
+    <!-- Create service_status_history table - CONSOLIDATED VERSION -->
+    <changeSet id="3" author="hezron">
+        <createTable tableName="service_status_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false" foreignKeyName="fk_service_status_history_service" referencedTableName="services" referencedColumnNames="id"/>
+            </column>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="timestamp" type="TIMESTAMP"/>
+            <column name="details" type="VARCHAR(1000)"/>
+        </createTable>
+        <createIndex indexName="idx_service_status_history_service_id" tableName="service_status_history">
+            <column name="service_id"/>
+        </createIndex>
     </changeSet>
 
     <changeSet id="4" author="hezron">
@@ -101,59 +97,12 @@
     </changeSet>
 
 
-    <changeSet id="6" author="hezron">
-        <createTable tableName="service_status_history">
-            <column name="id" type="BIGINT" autoIncrement="true">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-            <column name="service_id" type="BIGINT">
-                <constraints nullable="false" foreignKeyName="fk_history_service" references="services(id)"/>
-            </column>
-            <column name="status" type="VARCHAR(255)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="timestamp" type="DATETIME">
-                <constraints nullable="false"/>
-            </column>
-            <column name="details" type="VARCHAR(500)"/>
-        </createTable>
-    </changeSet>
-
     <changeSet id="7" author="hezron">
         <dropNotNullConstraint tableName="projects" columnName="ip_address" columnDataType="varchar(255)"/>
         <dropNotNullConstraint tableName="projects" columnName="project_status" columnDataType="VARCHAR(255)"/>
         <dropNotNullConstraint tableName="services" columnName="status" columnDataType="varchar(255)"/>
     </changeSet>
 
-    <changeSet id="8" author="hezron">
-        <createTable tableName="service_status_history">
-            <column name="id" type="BIGINT" autoIncrement="true">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-
-            <column name="service_id" type="BIGINT">
-                <constraints nullable="false" foreignKeyName="fk_service_status_history_service"
-                             referencedTableName="services" referencedColumnNames="id"/>
-            </column>
-
-            <column name="status" type="VARCHAR(255)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="timestamp" type="TIMESTAMP">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="details" type="VARCHAR(1000)">
-                <constraints nullable="true"/>
-            </column>
-        </createTable>
-
-        <createIndex indexName="idx_service_status_history_service_id"
-                     tableName="service_status_history">
-            <column name="service_id"/>
-        </createIndex>
-    </changeSet>
 
     <changeSet id="9" author="hezron">
         <comment>Create users table</comment>
@@ -238,11 +187,6 @@
             <column name="latency" type="BIGINT"/>
         </createTable>
 
-        <!-- Drop check_interval_seconds column from services -->
-        <dropColumn tableName="services" columnName="check_interval_seconds"/>
-
-        <!-- Drop response_threshold_ms column from services -->
-        <dropColumn tableName="services" columnName="response_threshold_ms"/>
 
     </changeSet>
 
@@ -449,23 +393,35 @@
         </addColumn>
     </changeSet>
 
+    <changeSet id="30" author="hezron">
+        <comment>Add soft delete capability to projects table</comment>
 
+        <addColumn tableName="projects">
+            <column name="deleted_at" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
 
+        <addColumn tableName="projects">
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
 
+        <update tableName="projects">
+            <column name="deleted" valueBoolean="false"/>
+            <where>deleted IS NULL</where>
+        </update>
+    </changeSet>
 
+    <changeSet id="31" author="hezron">
+        <comment>Add last_latency column to services table</comment>
 
-
-
-
-    <!--    <changeSet id="16" author="hezron">-->
-<!--        <update tableName="services">-->
-<!--            <column name="consecutive_high_latency_count" valueNumeric="0"/>-->
-<!--        </update>-->
-<!--    </changeSet>-->
-
-
-
-
-
+        <addColumn tableName="services">
+            <column name="last_latency" type="INT">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
 
 </databaseChangeLog>

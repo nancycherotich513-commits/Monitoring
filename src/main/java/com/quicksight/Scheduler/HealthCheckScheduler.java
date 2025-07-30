@@ -38,7 +38,7 @@ public class HealthCheckScheduler {
     private static final int CHECK_TIMEOUT_MS = 3000;
     private static final int FAILURE_ALERT_THRESHOLD = 3;
 
-    @Scheduled(initialDelay = 3000, fixedRate = 60000)
+    @Scheduled(initialDelay = 3000, fixedRate = 30000)
     @Transactional
     public void performHealthChecksAndProjectUpdates() {
         log.info("Starting scheduled health check run...");

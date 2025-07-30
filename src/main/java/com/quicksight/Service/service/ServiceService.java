@@ -38,6 +38,7 @@ public class ServiceService {
                 .project(project)
                 .consecutiveFailures(0)
                 .consecutiveTimeouts(0)
+                .consecutiveHighLatencyCount(0)
                 .build();
 
         return serviceRepository.save(serviceEntity);
@@ -75,6 +76,7 @@ public class ServiceService {
         existingService.setServiceName(serviceRequest.getServiceName());
         existingService.setHost(serviceRequest.getHost());
         existingService.setPort(serviceRequest.getPort());
+
         return serviceRepository.save(existingService);
     }
 
@@ -92,7 +94,10 @@ public class ServiceService {
                 .id(service.getId())
                 .serviceName(service.getServiceName())
                 .host(service.getHost())
+                .createdAt(service.getCreatedAt())
+                .updatedAt(service.getUpdatedAt())
                 .port(service.getPort());
+
 
         latestLogOptional.ifPresentOrElse(
                 latestLog -> builder.status(latestLog.getStatus())

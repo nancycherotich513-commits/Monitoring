@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -39,6 +40,8 @@ public class ProjectService {
                         .host(serviceRequest.getHost())
                         .port(serviceRequest.getPort())
                         .consecutiveFailures(0)
+                        .consecutiveTimeouts(0)
+                        .consecutiveHighLatencyCount(0)
                         .status("UNKNOWN")
                         .build();
                 project.addService(service);
@@ -52,17 +55,19 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public List<ProjectResponse> getAllProjects() {
-        return projectRepository.findAll().stream()
+        return projectRepository.findAllByDeletedFalse().stream()
                 .map(this::mapToProjectResponse)
                 .collect(Collectors.toList());
     }
 
+
     @Transactional(readOnly = true)
     public ProjectResponse getProjectById(Long projectId) {
-        return projectRepository.findById(projectId)
+        return projectRepository.findByIdAndDeletedFalse(projectId)
                 .map(this::mapToProjectResponse)
                 .orElseThrow(() -> new EntityNotFoundException("Project with ID " + projectId + " not found"));
     }
+
 
     @Transactional
     public ProjectResponse updateProject(Long projectId, ProjectRequest projectRequest) {
@@ -79,10 +84,15 @@ public class ProjectService {
 
     @Transactional
     public void deleteProjectById(Long projectId) {
-        if (!projectRepository.existsById(projectId)) {
-            throw new EntityNotFoundException("Project with ID " + projectId + " not found");
-        }
-        projectRepository.deleteById(projectId);
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new EntityNotFoundException("Project with ID " + projectId + " not found"));
+
+        // Mark as deleted instead of physically removing
+        project.setDeleted(true);
+        project.setDeletedAt(LocalDateTime.now());
+
+        // Save the updated entity
+        projectRepository.save(project);
     }
 
     public ProjectResponse mapToProjectResponse(Project project) {
@@ -104,6 +114,8 @@ public class ProjectService {
                 .ipAddress(project.getIpAddress())
                 .projectStatus(project.getProjectStatus())
                 .services(serviceResponses)
+                .createdAt(project.getCreatedAt())
+                .updatedAt(project.getUpdatedAt())
                 .build();
     }
 

@@ -23,4 +23,8 @@ public class ServiceResponse {
     private LocalDateTime lastChecked;
     private String details;
     private Integer latency;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+
 }
