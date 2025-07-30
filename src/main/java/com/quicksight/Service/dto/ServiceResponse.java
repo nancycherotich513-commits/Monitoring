@@ -25,6 +25,7 @@ public class ServiceResponse {
     private Integer latency;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Boolean useProjectIp;
 
 
 }

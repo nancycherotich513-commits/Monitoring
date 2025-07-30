@@ -40,6 +40,8 @@ public class ServiceEntity {
 
     private Integer lastLatency;
 
+    private Boolean useProjectIp = false;
+
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
     private LocalDateTime createdAt;

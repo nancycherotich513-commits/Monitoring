@@ -30,10 +30,20 @@ public class ServiceService {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new EntityNotFoundException("Project with ID " + projectId + " not found"));
 
+
+        String serviceHost = serviceRequest.getHost();
+        boolean userProjectIp = Boolean.TRUE.equals(serviceRequest.getUseProjectIp());
+
+        if (userProjectIp || serviceHost == null || serviceHost.isEmpty()) {
+            serviceHost = project.getIpAddress();
+            userProjectIp = true;
+        }
+
         ServiceEntity serviceEntity = ServiceEntity.builder()
                 .serviceName(serviceRequest.getServiceName())
-                .host(serviceRequest.getHost())
+                .host(serviceHost)
                 .port(serviceRequest.getPort())
+                .useProjectIp(userProjectIp)
                 .status("UNKNOWN")
                 .project(project)
                 .consecutiveFailures(0)
@@ -73,9 +83,22 @@ public class ServiceService {
         ServiceEntity existingService = serviceRepository.findByIdAndProjectId(serviceId, projectId)
                 .orElseThrow(() -> new EntityNotFoundException("Service with ID " + serviceId + " not found in project " + projectId));
 
+        Project project = existingService.getProject();
+
+        // Determine if we should use the project IP address
+        String serviceHost = serviceRequest.getHost();
+        boolean useProjectIp = Boolean.TRUE.equals(serviceRequest.getUseProjectIp());
+
+        if (useProjectIp || serviceHost == null || serviceHost.isEmpty()) {
+            serviceHost = project.getIpAddress();
+            useProjectIp = true;
+        }
+
+
         existingService.setServiceName(serviceRequest.getServiceName());
-        existingService.setHost(serviceRequest.getHost());
+        existingService.setHost(serviceHost);
         existingService.setPort(serviceRequest.getPort());
+        existingService.setUseProjectIp(useProjectIp);
 
         return serviceRepository.save(existingService);
     }
@@ -94,6 +117,7 @@ public class ServiceService {
                 .id(service.getId())
                 .serviceName(service.getServiceName())
                 .host(service.getHost())
+                .useProjectIp(service.getUseProjectIp())
                 .createdAt(service.getCreatedAt())
                 .updatedAt(service.getUpdatedAt())
                 .port(service.getPort());

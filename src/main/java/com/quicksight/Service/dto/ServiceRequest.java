@@ -15,7 +15,6 @@ public class ServiceRequest {
     @NotBlank(message = "Service name is required")
     private String serviceName;
 
-    @NotBlank(message = "Host is required")
     private String host;
 
     private String status;
@@ -24,6 +23,9 @@ public class ServiceRequest {
 
     @NotNull(message = "Port is required")
     private Integer port;
+
+    private Boolean useProjectIp = false;
+
 
 
 

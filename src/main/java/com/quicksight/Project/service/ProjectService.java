@@ -35,10 +35,19 @@ public class ProjectService {
 
         if (projectRequest.getServices() != null) {
             projectRequest.getServices().forEach(serviceRequest -> {
+
+                String serviceHost = serviceRequest.getHost();
+                boolean userProjectIp = Boolean.TRUE.equals(serviceRequest.getUseProjectIp());
+
+                if (userProjectIp || serviceHost == null || serviceHost.isEmpty()) {
+                    serviceHost = project.getIpAddress();
+                    userProjectIp = true;
+                }
                 ServiceEntity service = ServiceEntity.builder()
                         .serviceName(serviceRequest.getServiceName())
-                        .host(serviceRequest.getHost())
+                        .host(serviceHost)
                         .port(serviceRequest.getPort())
+                        .useProjectIp(userProjectIp)
                         .consecutiveFailures(0)
                         .consecutiveTimeouts(0)
                         .consecutiveHighLatencyCount(0)
