@@ -59,9 +59,5 @@ Follow these steps to get your development environment up and running:
 ---
 
 
-##  License
-
-This project is licensed under the MIT License.
-
 
 
