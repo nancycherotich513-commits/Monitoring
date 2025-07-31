@@ -9,9 +9,11 @@ import com.quicksight.alerts.model.*;
 import com.quicksight.alerts.repo.AlertActionLogRepository;
 import com.quicksight.alerts.repo.AlertRepository;
 import com.quicksight.alerts.service.interfaces.AlertService;
+import com.quicksight.alerts.specs.AlertSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -203,28 +205,30 @@ public class AlertServiceImpl implements AlertService {
                 .collect(Collectors.toList());
     }
 
-
-
-    //Paginated alerts and it's logs
+    // 6. FETCH ALERTS WITH OPTIONAL FILTERS & PAGINATION
     @Override
-    public Page<AlertResponse> getAllAlertsPaginated(Pageable pageable) {
-        return alertRepository.findAllByOrderByTimestampDesc(pageable)
+    public Page<AlertResponse> getFilteredAlerts(Long projectId,String projectName, AlertStatus status,  Pageable pageable) {
+
+        Specification<Alert> spec = (root, query, cb) -> cb.conjunction();
+
+        if (projectId != null) {
+            spec = spec.and(AlertSpecifications.hasProjectId(projectId));
+        }
+
+        if (projectName != null) {
+            spec = spec.and(AlertSpecifications.hasProjectName(projectName));
+        }
+
+
+
+        if (status != null) {
+            spec = spec.and(AlertSpecifications.hasStatus(status));
+        }
+
+        return alertRepository.findAll(spec, pageable)
                 .map(this::toAlertResponse);
+
     }
-
-    @Override
-    public Page<AlertActionLogResponse> getAlertLogsPaginated(Long alertId, Pageable pageable) {
-        return actionLogRepository.findByAlertId(alertId, pageable)
-                .map( log -> AlertActionLogResponse.builder()
-                        .actionType(log.getActionType())
-                        .actionBy(log.getActionBy())
-                        .notes(log.getNotes())
-                        .timestamp(log.getTimestamp())
-                        .build());
-    }
-
-
-
 
     //MAPPING ALERT TO ALERT RESPONSE
     public AlertResponse toAlertResponse(Alert alert) {

@@ -4,6 +4,7 @@ import com.quicksight.alerts.dto.AcknowledgeRequest;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.dto.ResolveRequest;
+import com.quicksight.alerts.model.AlertStatus;
 import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.auth.entity.CustomUserDetails;
 import com.quicksight.auth.entity.User;
@@ -87,30 +88,21 @@ public class AlertController {
     }
 
 
-    // 5. Get paginated alerts
-    @Operation(summary = "Get paginated alerts")
     @GetMapping("/paginated")
-    public ResponseEntity<Page<AlertResponse>> getPaginatedAlerts(
+    public ResponseEntity<Page<AlertResponse>> getFilteredPaginatedAlerts(
+            @RequestParam(required = false) Long projectId,
+            @RequestParam(required = false) String projectName,
+            @RequestParam(required = false) AlertStatus status,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
 
-        Pageable sortedPageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
-        Page<AlertResponse> alerts = alertService.getAllAlertsPaginated(sortedPageable);
+        Page<AlertResponse> alerts = alertService.getFilteredAlerts(projectId, projectName, status, pageable);
         return ResponseEntity.ok(alerts);
     }
 
-    // 6. Get paginated alerts logs for specific alert
-    @Operation(summary = "Get paginated action logs for an alert")
-    @GetMapping("/{alertId}/logs/paginated")
-    public ResponseEntity<Page<AlertActionLogResponse>> getAlertLogsPaginated(
-            @PathVariable Long alertId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
 
-        Pageable sortedPageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
-        Page<AlertActionLogResponse> logs = alertService.getAlertLogsPaginated(alertId, sortedPageable);
-        return ResponseEntity.ok(logs);
-    }
 
 
 
