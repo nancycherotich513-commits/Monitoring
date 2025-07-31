@@ -5,6 +5,8 @@ import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.model.Alert;
 import com.quicksight.alerts.model.AlertSeverity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -31,4 +33,8 @@ public interface AlertService {
     List<AlertResponse> getAlertsByProjectId(Long projectId);
 
     List<AlertResponse> getActiveAlerts();
+
+    Page<AlertResponse> getAllAlertsPaginated(Pageable pageable);
+    Page<AlertActionLogResponse> getAlertLogsPaginated(Long alertId, Pageable pageable);
+
 }

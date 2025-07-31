@@ -10,6 +10,8 @@ import com.quicksight.alerts.repo.AlertActionLogRepository;
 import com.quicksight.alerts.repo.AlertRepository;
 import com.quicksight.alerts.service.interfaces.AlertService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -136,7 +138,7 @@ public class AlertServiceImpl implements AlertService {
         alertRepository.save(alert);
     }
 
-    //  5. AUTO RESOLVE (Service came back online)
+    //  5. AUTO RESOLVE (Service came back online without user intervention)
     @Override
     @Transactional
     public boolean tryAutoResolveOpenAlert(Long serviceId) {
@@ -200,6 +202,28 @@ public class AlertServiceImpl implements AlertService {
                 .map(this::toAlertResponse)
                 .collect(Collectors.toList());
     }
+
+
+
+    //Paginated alerts and it's logs
+    @Override
+    public Page<AlertResponse> getAllAlertsPaginated(Pageable pageable) {
+        return alertRepository.findAllByOrderByTimestampDesc(pageable)
+                .map(this::toAlertResponse);
+    }
+
+    @Override
+    public Page<AlertActionLogResponse> getAlertLogsPaginated(Long alertId, Pageable pageable) {
+        return actionLogRepository.findByAlertId(alertId, pageable)
+                .map( log -> AlertActionLogResponse.builder()
+                        .actionType(log.getActionType())
+                        .actionBy(log.getActionBy())
+                        .notes(log.getNotes())
+                        .timestamp(log.getTimestamp())
+                        .build());
+    }
+
+
 
 
     //MAPPING ALERT TO ALERT RESPONSE

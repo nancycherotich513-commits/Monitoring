@@ -3,6 +3,8 @@ package com.quicksight.alerts.repo;
 import com.quicksight.alerts.model.Alert;
 import com.quicksight.alerts.model.AlertStatus;
 import com.quicksight.alerts.model.AlertSeverity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -24,6 +26,7 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
 
     List<Alert> findAllByOrderByTimestampDesc();
 
+
     @Query("""
     SELECT a FROM Alert a
     WHERE a.status IN :activeStatuses
@@ -36,7 +39,8 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
     );
 
 
-
+    //paginated for system alert logs
+    Page<Alert> findAllByOrderByTimestampDesc(Pageable pageable);
 
 
     Optional<Alert> findTopByServiceIdAndStatusInOrderByTimestampDesc(Long serviceId, List<AlertStatus> pending);

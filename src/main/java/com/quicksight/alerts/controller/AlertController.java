@@ -9,6 +9,10 @@ import com.quicksight.auth.entity.CustomUserDetails;
 import com.quicksight.auth.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -45,6 +49,7 @@ public class AlertController {
 
 
     // 3. Acknowledge alert
+    @Operation(summary = "Acknowledge an alert")
     @PostMapping("/{alertId}/acknowledge")
     public ResponseEntity<String> acknowledgeAlert(
             @PathVariable Long alertId,
@@ -60,8 +65,9 @@ public class AlertController {
 
 
     // 4. Resolve alert
-@PostMapping("/{alertId}/resolve")
-public ResponseEntity<String> resolveAlert(
+    @Operation(summary = "Resolve an alert")
+    @PostMapping("/{alertId}/resolve")
+    public ResponseEntity<String> resolveAlert(
         @PathVariable Long alertId,
         @RequestBody ResolveRequest request,
         @AuthenticationPrincipal CustomUserDetails userDetails) {
@@ -73,9 +79,37 @@ public ResponseEntity<String> resolveAlert(
     return ResponseEntity.ok("Alert resolved successfully");
 
 }
+
+    @Operation(summary = "Get active alerts")
     @GetMapping("/active")
     public ResponseEntity<List<AlertResponse>> getDashboardAlerts() {
         return ResponseEntity.ok(alertService.getActiveAlerts());
+    }
+
+
+    // 5. Get paginated alerts
+    @Operation(summary = "Get paginated alerts")
+    @GetMapping("/paginated")
+    public ResponseEntity<Page<AlertResponse>> getPaginatedAlerts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable sortedPageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
+        Page<AlertResponse> alerts = alertService.getAllAlertsPaginated(sortedPageable);
+        return ResponseEntity.ok(alerts);
+    }
+
+    // 6. Get paginated alerts logs for specific alert
+    @Operation(summary = "Get paginated action logs for an alert")
+    @GetMapping("/{alertId}/logs/paginated")
+    public ResponseEntity<Page<AlertActionLogResponse>> getAlertLogsPaginated(
+            @PathVariable Long alertId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable sortedPageable = PageRequest.of(page, size, Sort.by("timestamp").descending());
+        Page<AlertActionLogResponse> logs = alertService.getAlertLogsPaginated(alertId, sortedPageable);
+        return ResponseEntity.ok(logs);
     }
 
 
