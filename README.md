@@ -20,7 +20,7 @@ A Spring Boot application for monitoring the projects and services status, with 
 
 - Java 21
 - Spring Boot 3.5.0
-- Spring Modulith, Spring Data JPA, Spring Mail
+- Spring Data JPA, Spring Mail
 - MySQL Database, Maven, Lombok
 - SpringDoc OpenAPI (Swagger UI)
 
