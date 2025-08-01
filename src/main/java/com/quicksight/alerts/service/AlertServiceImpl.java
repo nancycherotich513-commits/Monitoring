@@ -193,7 +193,7 @@ public class AlertServiceImpl implements AlertService {
 
     @Override
     public List<AlertResponse> getActiveAlerts() {
-        LocalDateTime cutoffTime = LocalDateTime.now().minusMinutes(10);
+        LocalDateTime cutoffTime = LocalDateTime.now().minusMinutes(8);
 
         List<Alert> alerts = alertRepository.findAllByStatusInOrRecentlyResolved(
                 List.of(AlertStatus.PENDING, AlertStatus.ACKNOWLEDGED),

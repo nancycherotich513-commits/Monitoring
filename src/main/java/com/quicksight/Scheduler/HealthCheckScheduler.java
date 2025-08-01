@@ -64,6 +64,7 @@ public class HealthCheckScheduler {
             details = "Service host or port not configured.";
             currentFailures = 0;
             currentTimeouts = 0;
+            latency = 0; // Set configuration errors to 0 latency
         } else {
             long startTime = System.nanoTime();
             try (Socket socket = new Socket()) {
@@ -80,7 +81,17 @@ public class HealthCheckScheduler {
 
             } catch (IOException e) {
                 latency = (int) ((System.nanoTime() - startTime) / 1_000_000);
-                latency = Math.min(latency, CHECK_TIMEOUT_MS);
+
+                // Set appropriate latency values based on error type
+                switch (e) {
+                    case UnknownHostException unknownHostException -> latency = 0; // DNS resolution failure = 0 latency
+                    case ConnectException connectException -> latency = 0; // Connection refused = 0 latency
+                    case SocketTimeoutException socketTimeoutException ->
+                            latency = CHECK_TIMEOUT_MS; // Timeout = exactly the timeout value
+                    default -> {
+                    }
+                }
+                // For other errors, keep the actual measured time
 
                 failureReason = mapFailureReason(e);
                 details = String.format("Failed to connect to %s:%d — %s: %s",
@@ -102,6 +113,7 @@ public class HealthCheckScheduler {
         service.setConsecutiveFailures(currentFailures);
         service.setConsecutiveTimeouts(currentTimeouts);
         service.setStatus(newStatus);
+        service.setLastLatency(latency);
 
         // Log health check
         healthCheckLogRepository.save(HealthCheckLog.builder()

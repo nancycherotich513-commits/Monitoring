@@ -98,7 +98,8 @@
         QuickSight Alert!
     </div>
     <div class="content">
-        <p>Dear Admin,</p>
+        <p>Dear <span th:text="${recipientName}">User</span>,</p>
+
 
         <!-- Severity-specific message -->
         <p th:if="${alertSeverity != 'INFO'}">
