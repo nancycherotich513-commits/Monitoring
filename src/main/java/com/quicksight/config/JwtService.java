@@ -3,14 +3,21 @@ package com.quicksight.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,13 +25,48 @@ import java.util.stream.Collectors;
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secretKey;
+    @Value("${jwt.private.key}")
+    private String privateKeyPath;
+
+    @Value("${jwt.public.key}")
+    private String publicKeyPath;
+
+    private PrivateKey privateKey;
+    private PublicKey publicKey;
 
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @PostConstruct
+    public void init() {
+        try {
+            // Load private key
+            privateKey = loadPrivateKey();
+
+            // Load public key
+            publicKey = loadPublicKey();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize JWT keys", e);
+        }
+    }
+
+    private PrivateKey loadPrivateKey() throws Exception {
+        Path path = Paths.get(privateKeyPath);
+        byte[] privateKeyBytes = Files.readAllBytes(path);
+        PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(privateKeyBytes);
+        KeyFactory kf = KeyFactory.getInstance("RSA");
+        return kf.generatePrivate(spec);
+    }
+
+    private PublicKey loadPublicKey() throws Exception {
+        Path path = Paths.get(publicKeyPath);
+        byte[] publicKeyBytes = Files.readAllBytes(path);
+        X509EncodedKeySpec spec = new X509EncodedKeySpec(publicKeyBytes);
+        KeyFactory kf = KeyFactory.getInstance("RSA");
+        return kf.generatePublic(spec);
+    }
 
     public String generateToken(UserDetails userDetails) {
         return generateToken(new HashMap<>(), userDetails);
@@ -42,7 +84,7 @@ public class JwtService {
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSigningKey())
+                .signWith(privateKey)
                 .compact();
     }
 
@@ -83,15 +125,9 @@ public class JwtService {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith((RSAPublicKey) publicKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
-
-    private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-        return Keys.hmacShaKeyFor(keyBytes);
-    }
 }
-
