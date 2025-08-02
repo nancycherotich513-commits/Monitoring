@@ -37,4 +37,7 @@ public interface AlertService {
 
 
     Page<AlertResponse> getFilteredAlerts(Long projectId, String projectName, AlertStatus status, Pageable pageable);
+
+    List<AlertResponse> getRecentAlerts(Long projectId);
+
 }

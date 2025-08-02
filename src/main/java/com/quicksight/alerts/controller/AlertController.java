@@ -81,9 +81,10 @@ public class AlertController {
 
 }
 
+   //Get active alerts optionally filtered by projectId
     @Operation(summary = "Get active alerts")
     @GetMapping("/active")
-    public ResponseEntity<List<AlertResponse>> getDashboardAlerts() {
+    public ResponseEntity<List<AlertResponse>> getActiveAlerts() {
         return ResponseEntity.ok(alertService.getActiveAlerts());
     }
 
@@ -100,6 +101,15 @@ public class AlertController {
 
         Page<AlertResponse> alerts = alertService.getFilteredAlerts(projectId, projectName, status, pageable);
         return ResponseEntity.ok(alerts);
+    }
+
+
+    @Operation(summary = "Get recent alerts (last 24hrs), optionally filtered by projectId")
+    @GetMapping("/recent")
+    public ResponseEntity<List<AlertResponse>> getRecentAlerts(
+            @RequestParam(required = false) Long projectId) {
+        List<AlertResponse> recentAlerts = alertService.getRecentAlerts(projectId);
+        return ResponseEntity.ok(recentAlerts);
     }
 
 

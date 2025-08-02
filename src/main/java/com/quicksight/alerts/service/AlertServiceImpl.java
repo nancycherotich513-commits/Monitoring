@@ -1,6 +1,6 @@
 package com.quicksight.alerts.service;
 
-import com.quicksight.Project.entity.Project;
+
 import com.quicksight.Service.Repository.ServiceRepository;
 import com.quicksight.Service.entity.ServiceEntity;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
@@ -10,6 +10,8 @@ import com.quicksight.alerts.repo.AlertActionLogRepository;
 import com.quicksight.alerts.repo.AlertRepository;
 import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.alerts.specs.AlertSpecifications;
+import com.quicksight.alerts.util.AlertMapper;
+import com.quicksight.socket.broadcaster.Broadcaster;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,9 @@ public class AlertServiceImpl implements AlertService {
     private final AlertRepository alertRepository;
     private final AlertActionLogRepository actionLogRepository;
     private final ServiceRepository serviceRepository;
+    private final AlertMapper alertMapper;
+    private final Broadcaster broadcaster;
+
 
     //  1. TRIGGER NEW ALERT
     @Override
@@ -48,10 +53,9 @@ public class AlertServiceImpl implements AlertService {
                 .build();
 
         Alert savedAlert = alertRepository.save(alert);
-
-        // we don't saved triggered alert as an alert action in db
-
-        return alertRepository.save(savedAlert);
+        List<AlertResponse> recentAlerts = getRecentAlerts(service.getProject().getId());
+        broadcaster.broadcastAlertUpdate(savedAlert, recentAlerts);
+        return savedAlert;
     }
 
     //2. GET ALERT
@@ -62,6 +66,7 @@ public class AlertServiceImpl implements AlertService {
                 .collect(Collectors.toList());
     }
 
+    //Get alerts based on id
     @Override
     public List<AlertResponse> getAlertsByProjectId(Long projectId) {
         return alertRepository.findByProjectIdOrderByTimestampDesc(projectId).stream()
@@ -230,31 +235,18 @@ public class AlertServiceImpl implements AlertService {
 
     }
 
+    //GET RECENT ALERTS
+    public List<AlertResponse> getRecentAlerts(Long projectId) {
+        LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
+        return alertRepository.findRecentAlerts(projectId, cutoff).stream()
+                .map(this::toAlertResponse)
+                .collect(Collectors.toList());
+    }
+
     //MAPPING ALERT TO ALERT RESPONSE
     public AlertResponse toAlertResponse(Alert alert) {
-        ServiceEntity service = alert.getService();
-        Project project = service.getProject();
+        return  alertMapper.toAlertResponse(alert);
 
-        return AlertResponse.builder()
-                .id(alert.getId())
-                .title(alert.getTitle())
-                .message(alert.getMessage())
-                .severity(alert.getSeverity())
-                .status(alert.getStatus())
-                .timestamp(alert.getTimestamp())
-                .serviceId(service.getId())
-                .serviceName(service.getServiceName())
-                .projectId(project.getId())
-                .projectName(project.getProjectName())
-                .actionLogs(alert.getAlertActionLogs().stream()
-                        .map(log -> AlertActionLogResponse.builder()
-                                .actionType(log.getActionType())
-                                .actionBy(log.getActionBy())
-                                .notes(log.getNotes())
-                                .timestamp(log.getTimestamp())
-                                .build())
-                        .toList())
-                .build();
     }
 
 

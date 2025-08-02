@@ -43,5 +43,15 @@ public interface AlertRepository extends JpaRepository<Alert, Long>, JpaSpecific
     Page<Alert> findAllByOrderByTimestampDesc(Pageable pageable);
 
 
+    @Query("""
+  SELECT a FROM Alert a
+  WHERE (:projectId IS NULL OR a.project.id = :projectId)
+    AND a.timestamp >= :cutoff
+  ORDER BY a.timestamp DESC
+""")
+    List<Alert> findRecentAlerts(@Param("projectId") Long projectId, @Param("cutoff") LocalDateTime cutoff);
+
+
+
     Optional<Alert> findTopByServiceIdAndStatusInOrderByTimestampDesc(Long serviceId, List<AlertStatus> pending);
 }

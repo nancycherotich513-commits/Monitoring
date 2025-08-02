@@ -2,6 +2,7 @@ package com.quicksight.Scheduler;
 
 import com.quicksight.Project.Repository.ProjectRepository;
 import com.quicksight.Project.entity.Project;
+
 import com.quicksight.Service.Repository.HealthCheckLogRepository;
 import com.quicksight.Service.Repository.ServiceRepository;
 import com.quicksight.Service.entity.HealthCheckLog;
@@ -10,7 +11,7 @@ import com.quicksight.alerts.model.Alert;
 import com.quicksight.alerts.model.AlertSeverity;
 import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.communication.NotificationService;
-import com.quicksight.socket.ServiceManagerSocketHandler;
+import com.quicksight.socket.broadcaster.Broadcaster;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -33,7 +34,8 @@ public class HealthCheckScheduler {
     private final ProjectRepository projectRepository;
     private final AlertService alertServices;
     private final NotificationService notificationService;
-    private final ServiceManagerSocketHandler serviceManagerSocketHandler;
+    private final Broadcaster broadcaster;
+
 
     private static final int CHECK_TIMEOUT_MS = 3000;
     private static final int FAILURE_ALERT_THRESHOLD = 3;
@@ -64,7 +66,7 @@ public class HealthCheckScheduler {
             details = "Service host or port not configured.";
             currentFailures = 0;
             currentTimeouts = 0;
-            latency = 0; // Set configuration errors to 0 latency
+            latency = 0;
         } else {
             long startTime = System.nanoTime();
             try (Socket socket = new Socket()) {
@@ -82,12 +84,11 @@ public class HealthCheckScheduler {
             } catch (IOException e) {
                 latency = (int) ((System.nanoTime() - startTime) / 1_000_000);
 
-                // Set appropriate latency values based on error type
                 switch (e) {
-                    case UnknownHostException unknownHostException -> latency = 0; // DNS resolution failure = 0 latency
-                    case ConnectException connectException -> latency = 0; // Connection refused = 0 latency
+                    case UnknownHostException unknownHostException -> latency = 0;
+                    case ConnectException connectException -> latency = 0;
                     case SocketTimeoutException socketTimeoutException ->
-                            latency = CHECK_TIMEOUT_MS; // Timeout = exactly the timeout value
+                            latency = CHECK_TIMEOUT_MS;
                     default -> {
                     }
                 }
@@ -163,7 +164,7 @@ public class HealthCheckScheduler {
 
         // Push update to frontend
         if (!newStatus.equals(oldStatus) || "ONLINE".equals(newStatus)) {
-            serviceManagerSocketHandler.sendServiceStatusUpdate(
+            broadcaster.broadcastServiceStatus(
                     service.getServiceName(), newStatus, latency + "ms");
         }
 
@@ -184,7 +185,7 @@ public class HealthCheckScheduler {
                 project.setProjectStatus(newStatus);
                 projectRepository.save(project);
 
-                serviceManagerSocketHandler.sendProjectStatusUpdate(project.getProjectName(), newStatus);
+                broadcaster.broadcastProjectStatus(project.getProjectName(), newStatus);
             }
         }
     }
