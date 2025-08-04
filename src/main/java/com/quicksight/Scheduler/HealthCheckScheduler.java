@@ -130,7 +130,7 @@ public class HealthCheckScheduler {
             if (!"OFFLINE".equals(service.getLastNotifiedStatus())) {
                 Alert alert = alertServices.createAndSaveAlert(
                         "Service Offline",
-                        service.getServiceName() + " is offline — Reason: " + failureReason,
+                        service.getServiceName() + " has gone offline. Reason: " + failureReason,
                         AlertSeverity.CRITICAL,
                         service.getId());
 

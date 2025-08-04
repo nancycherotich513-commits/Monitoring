@@ -432,4 +432,38 @@
         </addColumn>
     </changeSet>
 
+    <changeSet id="33" author="hezron">
+        <createTable tableName="health_check_logs_archive">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="service_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="service_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="timestamp" type="TIMESTAMP"/>
+            <column name="details" type="VARCHAR(1024)"/>
+            <column name="latency" type="INTEGER"/>
+        </createTable>
+
+        <createIndex indexName="idx_hcla_service_id" tableName="health_check_logs_archive">
+            <column name="service_id"/>
+        </createIndex>
+        <createIndex indexName="idx_hcla_timestamp" tableName="health_check_logs_archive">
+            <column name="timestamp"/>
+        </createIndex>
+        <createIndex indexName="idx_hcla_service_timestamp" tableName="health_check_logs_archive">
+            <column name="service_id"/>
+            <column name="timestamp"/>
+        </createIndex>
+        <createIndex indexName="idx_hcla_status" tableName="health_check_logs_archive">
+            <column name="status"/>
+        </createIndex>
+
+
+    </changeSet>
+
 </databaseChangeLog>
