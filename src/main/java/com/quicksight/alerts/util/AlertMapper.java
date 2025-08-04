@@ -1,7 +1,7 @@
 package com.quicksight.alerts.util;
 
-import com.quicksight.Project.entity.Project;
-import com.quicksight.Service.entity.ServiceEntity;
+import com.quicksight.project.entity.Project;
+import com.quicksight.services.entity.ServiceEntity;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.model.Alert;

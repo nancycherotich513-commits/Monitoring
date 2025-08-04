@@ -1,7 +1,7 @@
 package com.quicksight.alerts.model;
 
-import com.quicksight.Project.entity.Project;
-import com.quicksight.Service.entity.ServiceEntity;
+import com.quicksight.project.entity.Project;
+import com.quicksight.services.entity.ServiceEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
