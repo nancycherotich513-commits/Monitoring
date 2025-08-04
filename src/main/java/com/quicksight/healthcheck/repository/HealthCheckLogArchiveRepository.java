@@ -9,21 +9,16 @@ import java.util.List;
 
 @Repository
 public interface HealthCheckLogArchiveRepository extends JpaRepository<HealthCheckLogArchive, Long> {
-    
-    List<HealthCheckLogArchive> findByServiceIdAndTimestampBetweenOrderByTimestampAsc(
+
+    // Find archive logs by service ID and time range
+    List<HealthCheckLogArchive> findByServiceIdAndTimestampBetween(
             Long serviceId,
-            LocalDateTime start,
-            LocalDateTime end
-    );
-    
-    long countByServiceIdAndStatusNot(Long serviceId, String status);
-    
-    long countByServiceIdAndTimestampBetween(Long serviceId, LocalDateTime start, LocalDateTime end);
-    
-    long countByServiceIdAndStatusAndTimestampBetween(
-            Long serviceId, 
-            String status, 
-            LocalDateTime start, 
-            LocalDateTime end
-    );
+            LocalDateTime startTime,
+            LocalDateTime endTime);
+
+    // Get average latency for archived service logs in a given time range
+    Double findAverageLatencyByServiceIdAndTimestampBetween(
+            Long serviceId,
+            LocalDateTime startTime,
+            LocalDateTime endTime);
 }

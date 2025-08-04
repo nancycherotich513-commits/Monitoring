@@ -28,4 +28,6 @@ public class HealthCheckController {
     public ResponseEntity<Long> getTotalServices() {
         return ResponseEntity.ok(healthCheckLogService.getTotalServices());
     }
+
+
 }

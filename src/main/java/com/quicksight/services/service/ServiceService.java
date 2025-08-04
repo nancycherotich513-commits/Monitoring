@@ -2,7 +2,7 @@ package com.quicksight.services.service;
 
 import com.quicksight.project.repository.ProjectRepository;
 import com.quicksight.project.entity.Project;
-import com.quicksight.healthcheck.repository.HealthCheckLogRepository;
+import com.quicksight.healthcheck.repository.HealthCheckLogRepo;
 import com.quicksight.services.repository.ServiceRepository;
 import com.quicksight.services.dto.ServiceResponse;
 import com.quicksight.services.dto.ServiceRequest;
@@ -23,7 +23,7 @@ public class ServiceService {
 
     private final ServiceRepository serviceRepository;
     private final ProjectRepository projectRepository;
-    private final HealthCheckLogRepository healthCheckLogRepository;
+    private final HealthCheckLogRepo healthCheckLogRepository;
 
     @Transactional
     public ServiceEntity addServiceToProject(Long projectId, ServiceRequest serviceRequest) {

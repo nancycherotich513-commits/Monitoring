@@ -1,6 +1,6 @@
 package com.quicksight.healthcheck.service;
 
-import com.quicksight.healthcheck.repository.HealthCheckLogRepository;
+import com.quicksight.healthcheck.repository.HealthCheckLogRepo;
 import com.quicksight.services.repository.ServiceRepository;
 import com.quicksight.healthcheck.entity.HealthCheckLog;
 import com.quicksight.services.entity.ServiceEntity;
@@ -18,7 +18,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ServiceStatsService {
 
-    private final HealthCheckLogRepository healthCheckLogRepository;
+    private final HealthCheckLogRepo healthCheckLogRepository;
     private final ServiceRepository serviceRepository;
 
     //  Average latency over all time
@@ -48,7 +48,7 @@ public class ServiceStatsService {
         return stats.getAverage();
     }
 
-    // 📈 Uptime over all time
+    //  Uptime over all time
     public double getUptimePercentage(Long serviceId) {
         List<HealthCheckLog> logs = healthCheckLogRepository.findByServiceId(serviceId);
         if (logs.isEmpty()) return 0;
