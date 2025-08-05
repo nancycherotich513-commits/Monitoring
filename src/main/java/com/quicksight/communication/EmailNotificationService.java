@@ -27,8 +27,7 @@ public class EmailNotificationService implements NotificationSender {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailNotificationService.class);
 
-    @Value("${quicksight.mail.from}")
-    private String from;
+
 
     @Override
     public void send(Alert alert) {
@@ -42,7 +41,7 @@ public class EmailNotificationService implements NotificationSender {
 
                 helper.setTo(user.getEmail());
                 helper.setSubject(subject);
-                helper.setFrom(from);
+                helper.setFrom("noreply@skylabsystems.co.ke");
 
                 Context context = new Context();
                 context.setVariable("alertTitle", alert.getTitle());
