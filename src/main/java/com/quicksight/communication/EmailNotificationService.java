@@ -25,17 +25,14 @@ public class EmailNotificationService implements NotificationSender {
     private final TemplateEngine templateEngine;
     private final UserRepository userRepository;
 
-    @Value("${spring.mail.username}")
-    private String senderEmail;
-
-
-
     private static final Logger logger = LoggerFactory.getLogger(EmailNotificationService.class);
+
+    @Value("${quicksight.mail.from}")
+    private String from;
 
     @Override
     public void send(Alert alert) {
         String subject = "QuickSight Alert: " + alert.getSeverity().toString().toUpperCase() + " - " + alert.getTitle();
-
         List<User> recipients = userRepository.findByDeletedFalse();
 
         for (User user : recipients) {
@@ -45,7 +42,7 @@ public class EmailNotificationService implements NotificationSender {
 
                 helper.setTo(user.getEmail());
                 helper.setSubject(subject);
-                helper.setFrom(senderEmail);
+                helper.setFrom(from);
 
                 Context context = new Context();
                 context.setVariable("alertTitle", alert.getTitle());
@@ -54,7 +51,6 @@ public class EmailNotificationService implements NotificationSender {
                 context.setVariable("serviceName", alert.getService() != null ? alert.getService().getServiceName() : "N/A");
                 context.setVariable("timestamp", alert.getTimestamp());
                 context.setVariable("recipientName", user.getFirstName() != null ? user.getFirstName() : user.getUsername());
-
 
                 String htmlContent = templateEngine.process("alert-email-template", context);
                 helper.setText(htmlContent, true);
@@ -70,3 +66,5 @@ public class EmailNotificationService implements NotificationSender {
         }
     }
 }
+
+
