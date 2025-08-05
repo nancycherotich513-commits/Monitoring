@@ -77,6 +77,7 @@ public class HealthCheckLogService {
             case "30m" -> now.minusMinutes(30);
             case "24h" -> now.minusHours(24);
             case "7d" -> now.minusDays(7);
+            case "30d" -> now.minusDays(30);
             default -> now.minusHours(1);
         };
     }
