@@ -3,9 +3,9 @@ package com.quicksight.alerts.service.interfaces;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 
 import com.quicksight.alerts.dto.AlertResponse;
-import com.quicksight.alerts.model.Alert;
-import com.quicksight.alerts.model.AlertSeverity;
-import com.quicksight.alerts.model.AlertStatus;
+import com.quicksight.alerts.entity.Alert;
+import com.quicksight.alerts.entity.AlertSeverity;
+import com.quicksight.alerts.entity.AlertStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

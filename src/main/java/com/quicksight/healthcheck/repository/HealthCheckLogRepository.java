@@ -30,5 +30,12 @@ public interface HealthCheckLogRepository  extends JpaRepository<HealthCheckLog,
     @Query("SELECT AVG(h.latency) FROM HealthCheckLog h WHERE h.service.id = ?1 AND h.timestamp BETWEEN ?2 AND ?3")
     Double getAverageLatencyByServiceIdAndTimeRange(Long serviceId, LocalDateTime startTime, LocalDateTime endTime);
 
+    List<HealthCheckLog> findByServiceIdInAndTimestampBetween(
+            List<Long> serviceIds,
+            LocalDateTime from,
+            LocalDateTime to
+    );
+
+
 
 }

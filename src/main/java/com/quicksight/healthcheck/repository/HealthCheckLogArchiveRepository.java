@@ -21,4 +21,11 @@ public interface HealthCheckLogArchiveRepository extends JpaRepository<HealthChe
             Long serviceId,
             LocalDateTime startTime,
             LocalDateTime endTime);
+
+    List<HealthCheckLogArchive> findByServiceIdInAndTimestampBetween(
+            List<Long> serviceIds,
+            LocalDateTime from,
+            LocalDateTime to
+    );
+
 }

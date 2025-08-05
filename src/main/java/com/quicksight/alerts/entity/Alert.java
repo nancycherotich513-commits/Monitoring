@@ -1,4 +1,4 @@
-package com.quicksight.alerts.model;
+package com.quicksight.alerts.entity;
 
 import com.quicksight.project.entity.Project;
 import com.quicksight.services.entity.ServiceEntity;

@@ -1,6 +1,6 @@
 package com.quicksight.alerts.dto;
 
-import com.quicksight.alerts.model.ActionType;
+import com.quicksight.alerts.entity.ActionType;
 import lombok.Builder;
 import lombok.Data;
 

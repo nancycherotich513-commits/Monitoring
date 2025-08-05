@@ -1,11 +1,12 @@
 package com.quicksight.alerts.service;
 
 
+import com.quicksight.project.entity.Project;
 import com.quicksight.services.repository.ServiceRepository;
 import com.quicksight.services.entity.ServiceEntity;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
-import com.quicksight.alerts.model.*;
+import com.quicksight.alerts.entity.*;
 import com.quicksight.alerts.repo.AlertActionLogRepository;
 import com.quicksight.alerts.repo.AlertRepository;
 import com.quicksight.alerts.service.interfaces.AlertService;
@@ -38,8 +39,12 @@ public class AlertServiceImpl implements AlertService {
     @Override
     @Transactional
     public Alert createAndSaveAlert(String title, String message, AlertSeverity severity, Long serviceId) {
+
+
         ServiceEntity service = serviceRepository.findById(serviceId)
                 .orElseThrow(() -> new IllegalArgumentException("Service with ID " + serviceId + " not found"));
+
+
 
         Alert alert = Alert.builder()
                 .title(title)

@@ -1,6 +1,6 @@
 package com.quicksight.communication;
 
-import com.quicksight.alerts.model.Alert;
+import com.quicksight.alerts.entity.Alert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,7 +1,7 @@
 package com.quicksight.alerts.specs;
 
-import com.quicksight.alerts.model.Alert;
-import com.quicksight.alerts.model.AlertStatus;
+import com.quicksight.alerts.entity.Alert;
+import com.quicksight.alerts.entity.AlertStatus;
 import org.springframework.data.jpa.domain.Specification;
 
 public class AlertSpecifications {

@@ -462,8 +462,20 @@
         <createIndex indexName="idx_hcla_status" tableName="health_check_logs_archive">
             <column name="status"/>
         </createIndex>
-
-
     </changeSet>
+
+    <changeSet id="34" author="hezron">
+        <addColumn tableName="alert">
+            <column name="project_id" type="BIGINT"/>
+        </addColumn>
+
+        <addForeignKeyConstraint
+                baseTableName="alert"
+                baseColumnNames="project_id"
+                referencedTableName="projects"
+                referencedColumnNames="id"
+                constraintName="fk_alert_project"/>
+    </changeSet>
+
 
 </databaseChangeLog>

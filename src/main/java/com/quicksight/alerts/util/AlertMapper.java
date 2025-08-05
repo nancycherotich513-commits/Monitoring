@@ -4,7 +4,7 @@ import com.quicksight.project.entity.Project;
 import com.quicksight.services.entity.ServiceEntity;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
-import com.quicksight.alerts.model.Alert;
+import com.quicksight.alerts.entity.Alert;
 import org.springframework.stereotype.Component;
 
 @Component

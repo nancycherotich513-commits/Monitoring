@@ -4,7 +4,7 @@ import com.quicksight.alerts.dto.AcknowledgeRequest;
 import com.quicksight.alerts.dto.AlertActionLogResponse;
 import com.quicksight.alerts.dto.AlertResponse;
 import com.quicksight.alerts.dto.ResolveRequest;
-import com.quicksight.alerts.model.AlertStatus;
+import com.quicksight.alerts.entity.AlertStatus;
 import com.quicksight.alerts.service.interfaces.AlertService;
 import com.quicksight.auth.entity.CustomUserDetails;
 import com.quicksight.auth.entity.User;

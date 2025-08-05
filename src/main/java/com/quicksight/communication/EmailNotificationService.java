@@ -1,6 +1,6 @@
 package com.quicksight.communication;
 
-import com.quicksight.alerts.model.Alert;
+import com.quicksight.alerts.entity.Alert;
 import com.quicksight.auth.entity.User;
 import com.quicksight.auth.repo.UserRepository;
 import jakarta.mail.MessagingException;

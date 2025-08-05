@@ -78,4 +78,9 @@ public class ServiceEntity {
     @JsonManagedReference
     @Builder.Default
     private List<HealthCheckLog> healthCheckLogs = new ArrayList<>();
+
+
+    public ServiceEntity(Long id) {
+        this.id = id;
+    }
 }

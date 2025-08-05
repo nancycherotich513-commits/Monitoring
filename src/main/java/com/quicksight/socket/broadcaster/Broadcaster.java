@@ -1,7 +1,7 @@
 package com.quicksight.socket.broadcaster;
 
 import com.quicksight.alerts.dto.AlertResponse;
-import com.quicksight.alerts.model.Alert;
+import com.quicksight.alerts.entity.Alert;
 
 import java.util.List;
 

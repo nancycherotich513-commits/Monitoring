@@ -1,6 +1,6 @@
 package com.quicksight.alerts.repo;
 
-import com.quicksight.alerts.model.AlertActionLog;
+import com.quicksight.alerts.entity.AlertActionLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

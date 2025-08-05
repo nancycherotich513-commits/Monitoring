@@ -1,4 +1,4 @@
-package com.quicksight.alerts.model;
+package com.quicksight.alerts.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

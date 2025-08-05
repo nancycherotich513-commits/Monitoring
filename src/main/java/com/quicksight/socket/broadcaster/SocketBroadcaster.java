@@ -2,7 +2,7 @@ package com.quicksight.socket.broadcaster;
 
 import com.corundumstudio.socketio.SocketIOServer;
 import com.quicksight.alerts.dto.AlertResponse;
-import com.quicksight.alerts.model.Alert;
+import com.quicksight.alerts.entity.Alert;
 import com.quicksight.alerts.util.AlertMapper;
 import com.quicksight.socket.server.SocketIOServerProvider;
 import lombok.RequiredArgsConstructor;
