@@ -8,10 +8,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
 
-    @Value("${cors.allowed-origin:http://localhost:3002}")
+    @Value("${cors.allowed-origin}")
     private String allowedOrigin;
 
-    @Value("${cors.max-age:3600}")
+    @Value("${cors.max-age}")
     private long maxAge;
 
     @Override
