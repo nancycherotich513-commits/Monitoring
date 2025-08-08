@@ -2,12 +2,11 @@ package com.quicksight.services.controller;
 
 import com.quicksight.healthcheck.dto.LatencyHistoryResponse;
 import com.quicksight.services.dto.ServiceResponse;
-import com.quicksight.healthcheck.dto.ServiceMetricsResponse;
+
 import com.quicksight.services.dto.ServiceRequest;
 import com.quicksight.services.entity.ServiceEntity;
 import com.quicksight.healthcheck.service.HealthCheckLogService;
 import com.quicksight.services.service.ServiceService;
-import com.quicksight.healthcheck.service.ServiceStatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -29,7 +28,7 @@ public class ServiceController {
 
     private final ServiceService serviceService;
     private final HealthCheckLogService healthCheckLogService;
-    private final ServiceStatsService statsService;
+
 
 
     @Operation(summary = "Add a service to a project")
@@ -108,22 +107,6 @@ public class ServiceController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Get all the services metrics for a project")
-    @GetMapping("/{serviceId}/metrics")
-    public ResponseEntity<ServiceMetricsResponse> getServiceMetrics(
-            @PathVariable Long projectId,
-            @PathVariable Long serviceId) {
 
-        serviceService.getServiceByIdAndProjectId(projectId, serviceId);
-
-        ServiceMetricsResponse metrics = new ServiceMetricsResponse(
-                statsService.getAverageLatency(serviceId),
-                statsService.getUptimePercentage(serviceId),
-                statsService.countTotalHealthChecks(serviceId),
-                statsService.countFailures(serviceId)
-        );
-
-        return ResponseEntity.ok(metrics);
-    }
 
 }

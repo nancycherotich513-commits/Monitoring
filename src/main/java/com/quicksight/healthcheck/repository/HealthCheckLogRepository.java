@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface HealthCheckLogRepository  extends JpaRepository<HealthCheckLog, Long> {
@@ -35,6 +36,11 @@ public interface HealthCheckLogRepository  extends JpaRepository<HealthCheckLog,
             LocalDateTime from,
             LocalDateTime to
     );
+
+    Optional<HealthCheckLog> findTopByServiceIdOrderByTimestampDesc(Long serviceId);
+
+    void deleteByServiceId(Long serviceId);
+
 
 
 
